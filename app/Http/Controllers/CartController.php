@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cart;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule\Can;
+
+class CartController extends Controller
+{
+    //
+    // public function getcartItem(){
+    //     $user=session()->get('user');
+    //     if ($user!=null) {
+    //         $data=Cart::where('status',0)->where('uid',$user->_id)->get();
+    //         return view('cart',compact('data'));
+    //     }
+    //     else{
+    //         return redirect("login")->withSuccess("Login To Continue...");
+    //     }
+    // }
+
+    public function getCartItem()
+    {
+        $user = session()->get('user');
+        if ($user != null) {
+            $total = Cart::where('status', 0)
+                ->where('uid', $user->_id)->sum('total');
+
+            $address = $user->address;
+
+            $data = Cart::where('status', 0)
+                ->where('uid', $user->_id)->get();
+            return view('cart', compact('data','total','address'));
+        } else {
+            return redirect("login")->withSuccess("Login to continue....");
+        }
+    }
+
+    public function addtocart($id){
+        $user=session()->get('user');
+        if($user!=null){
+            $cart=Cart::where('status',0)->where('pid',$id)->first();
+            if ($cart==null) {
+                $product=Product::where('_id',$id)->first();
+                    $c=new Cart();
+                    $c->uid=$user->_id;
+                    $c->pid=$product->_id;
+                    $c->pname=$product->product_name;
+                    $c->ppic=$product->product_pic;
+                    $c->price=(int) $product->product_price;
+                    $c->username=$user->username;
+                    $c->qty=1;
+                    $c->total=(int) $product->product_price;
+                    $c->status=0;
+                    $c->date=date('mm:dd:yyyy hh:mm:ss');
+                    $c->save();
+            } else {
+                $cart->qty=$cart->qty + 1;
+                $cart->total=$cart->qty * $cart->price;
+                $cart->save();
+            }
+            return back()->withSuccess('added to cart');
+        }
+        else{
+            return redirect("login")->withSuccess("Login To Continue...");
+        }
+    }
+    public function minus($id){
+        $cart=Cart::where("_id",$id)->first();
+        if($cart->qty != 1){
+            $cart->qty = $cart->qty - 1;
+            $cart->total = $cart->qty * $cart->price;
+            $cart->save();
+        }
+        return redirect('cart');
+    }
+
+    public function plus($id){
+        $cart=Cart::where("_id",$id)->first();
+        if($cart->qty != 10){
+            $cart->qty = $cart->qty + 1;
+            $cart->total = $cart->qty * $cart->price;
+            $cart->save();
+        }
+        return redirect('cart');
+    }
+
+    public function removeCart($id){
+        $cart = Cart::where("_id",$id)->delete();
+        return redirect('cart');
+    }
+
+    public function orders(){
+        $data=Cart::where('status',1)->get();
+        return view('order',compact('data'));
+    }
+
+    public function confirm(){
+        $user=session()->get('user');
+        Cart::where('uid',$user->id)
+            ->where('status',0)
+            ->update(['status'=>1]);
+
+            return redirect('cart')->withSuccess('Order Placed Successfully!!!');
+    }
+}

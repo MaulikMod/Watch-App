@@ -1,0 +1,64 @@
+.loginBox{
+    height: auto;
+    width: 450px;
+    background-color: transparent;
+    backdrop-filter: blur(5px);
+    border-radius: 10px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 10px 10px 30px 10px black;
+}
+
+body{
+    background-image: url('Sonata.jpg');
+    background-size: cover;
+}
+
+.btn:hover{
+    background-color: white;
+    color: black;
+}
+
+.icon{
+    color: aliceblue;
+    font-size: 20px;
+    margin: 10px;
+}
+
+/* .icon i:hover{
+    font-size: 30px;
+    cursor: pointer;
+    transform: scale(1.5,1.5);
+    color: black;
+} */
+
+.i1:hover{
+    font-size: 30px;
+    cursor: pointer;
+    transform: scale(1.5,1.5);
+    color:white;
+}
+
+.i2:hover{
+    font-size: 30px;
+    cursor: pointer;
+    transform: scale(1.5,1.5);
+    color: blue;
+}
+
+.i3:hover{
+    font-size: 30px;
+    cursor: pointer;
+    transform: scale(1.5,1.5);
+    color: black;
+}
+
+a:hover{
+    color:blue;
+}
+
+.t1{
+    font-size: large;
+}
